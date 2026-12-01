@@ -58,7 +58,7 @@ jobs:
             product_name VARCHAR(100),
             product_price INT,
             product_category INT,
-            product_registerDate VARCHAR(10),
+            product_registerDate VARCHAR(16),
             product_imgPath VARCHAR(100),
             product_index INT
           );
