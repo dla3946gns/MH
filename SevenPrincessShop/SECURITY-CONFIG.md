@@ -10,7 +10,7 @@ Set the following environment variables in the application server process:
 | MH_DB_URL | MySQL JDBC URL (use TLS for remote production connections) |
 | MH_DB_USER | Restricted database account |
 | MH_DB_PASSWORD | Database password |
-| MH_UPLOAD_DIR | Writable upload directory |
+| MH_UPLOAD_DIR | Existing writable upload directory |
 | MH_SMS_API_KEY | SMS provider API key |
 | MH_SMS_API_SECRET | SMS provider API secret |
 | MH_SMTP_HOST | SMTP server supporting STARTTLS on port 587 |
@@ -24,7 +24,8 @@ current source does not remove them from Git history. Existing production
 deployment settings must be migrated before deploying the updated WAR.
 
 CI uses an isolated MySQL 8.4 container, verifies JDBC and logging, then
-deploys the WAR to Tomcat 11 and requests /goIndex to check JSP rendering.
+deploys the WAR to Tomcat 11, checks JSP rendering, and verifies a
+multipart product upload and the resulting files.
 This is not a comprehensive functional or security test. In particular,
 validate existing database compatibility, uploads, login/password storage,
 authorization, SMS and mail flows, and audit vendored JavaScript/JARs
