@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.ibatis.session.SqlSession;
@@ -708,13 +708,13 @@ public class AdminController {
            List<MultipartFile> multi = mtfRequest.getFiles("multi");//다중파일
            
            //저장할 파일 경로 ->servlet-context에서 변경(filePath 맨 위에 선언)
-           String path = filePath;           
+           File uploadDirectory = new File(filePath).getAbsoluteFile();           
            
            String extension = FilenameUtils.getExtension(file.getOriginalFilename()); //파일 확장자 가져오기
-           String safeFile = path + product_category+ "_" + product_index + "_1" + "."+extension; //저장할 파일명 선언
+           File safeFile = new File(uploadDirectory, product_category + "_" + product_index + "_1." + extension); //저장할 파일명 선언
            System.out.println("저장될 파일명 : " + safeFile);
            try {
-            file.transferTo(new File(safeFile));
+            file.transferTo(safeFile);
          } catch (IllegalStateException e1) {e1.printStackTrace();} catch (IOException e1) {e1.printStackTrace();}
            
            
@@ -722,10 +722,10 @@ public class AdminController {
            int i = 1; //다중파일의 파일명 끝번호를 설정해주기 위한 변수
            for (MultipartFile mf : multi) {                      
                extension = FilenameUtils.getExtension(mf.getOriginalFilename()); //파일 확장자 가져오기
-               String safeMultiFile = path + product_category+ "_" + product_index + "_" + ++i +"."+ extension;
+               File safeMultiFile = new File(uploadDirectory, product_category + "_" + product_index + "_" + ++i + "." + extension);
                System.out.println("저장될 파일명 : " + safeMultiFile);
                try {
-                   mf.transferTo(new File(safeMultiFile));
+                   mf.transferTo(safeMultiFile);
                } catch (IllegalStateException e) {e.printStackTrace();} catch (IOException e) {e.printStackTrace();}
            }
 

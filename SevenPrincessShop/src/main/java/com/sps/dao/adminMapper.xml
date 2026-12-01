@@ -347,8 +347,8 @@
    
    <!-- product_index 값을 1 증가시킨다. -->
    <update id="updateProductIndex" parameterType="int">
-      UPDATE PRODUCT
-      SET product_index = (SELECT * FROM (SELECT MAX(product_index) FROM PRODUCT a) AS b) + 1
+      UPDATE product
+      SET product_index = (SELECT * FROM (SELECT MAX(product_index) FROM product a) AS b) + 1
       WHERE product_category = #{param1};
    </update>
    
