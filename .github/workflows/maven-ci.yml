@@ -51,7 +51,6 @@ jobs:
           CI_MYSQL_CONTAINER: ${{ job.services.mysql.id }}
         run: |
           set -eu
-          upload_dir="$(mktemp -d)"
           docker exec -i -e MYSQL_PWD=ci-test-only "$CI_MYSQL_CONTAINER" mysql --user=mh_ci mh_ci <<'SQL'
           CREATE TABLE product (
             product_idx INT PRIMARY KEY AUTO_INCREMENT,
@@ -75,7 +74,6 @@ jobs:
           docker run -d --name mh-web-smoke --network host \
             -e MH_DB_URL -e MH_DB_USER -e MH_DB_PASSWORD -e MH_UPLOAD_DIR \
             -v "$(realpath "$war"):/usr/local/tomcat/webapps/ROOT.war:ro" \
-            -v "$upload_dir:$MH_UPLOAD_DIR" \
             tomcat:11.0-jdk17-temurin
           trap 'docker logs mh-web-smoke; docker rm -f mh-web-smoke' EXIT
           for attempt in $(seq 1 60); do
@@ -85,6 +83,7 @@ jobs:
             sleep 2
           done
           grep -q 'SevenPrincessShop' /tmp/mh-index.html
+          docker exec mh-web-smoke mkdir -p "$MH_UPLOAD_DIR"
 
           printf '%s' 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' | base64 -d > /tmp/mh-product.gif
           curl -fsS --max-time 20 http://127.0.0.1:8080/upload -o /tmp/mh-upload.html \
@@ -92,5 +91,8 @@ jobs:
             -F 'stock_color=black' -F 'stock_size=M' -F 'stock_stock=1' \
             -F 'file=@/tmp/mh-product.gif' -F 'multi=@/tmp/mh-product.gif'
           grep -q '업로드 완료' /tmp/mh-upload.html
-          cmp /tmp/mh-product.gif "$upload_dir/1_2_1.gif"
-          cmp /tmp/mh-product.gif "$upload_dir/1_2_2.gif"
+          for image in 1_2_1.gif 1_2_2.gif; do
+            docker exec mh-web-smoke cat "$MH_UPLOAD_DIR/$image" > "/tmp/$image"
+            cmp /tmp/mh-product.gif "/tmp/$image"
+          done
+          echo "Tomcat JSP rendering and multipart file storage verified"
